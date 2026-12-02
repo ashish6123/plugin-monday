@@ -63,8 +63,6 @@ public class Update extends AbstractMondayCall<Update.Output> {
     @NotNull
     private Property<String> newValue;
 
-    private transient String rBoardId;
-
     @Override
     protected String buildQuery(RunContext runContext) {
         return """
@@ -76,7 +74,7 @@ public class Update extends AbstractMondayCall<Update.Output> {
 
     @Override
     protected Map<String, Object> buildVariables(RunContext runContext) throws Exception {
-        this.rBoardId = runContext.render(this.boardId).as(String.class).orElseThrow();
+        var rBoardId = runContext.render(this.boardId).as(String.class).orElseThrow();
         var rAttr = runContext.render(this.boardAttribute).as(BoardAttribute.class).orElseThrow();
         var rValue = runContext.render(this.newValue).as(String.class).orElseThrow();
         return Map.of("boardId", rBoardId, "attr", rAttr.value(), "value", rValue);
@@ -84,7 +82,7 @@ public class Update extends AbstractMondayCall<Update.Output> {
 
     @Override
     protected Output mapOutput(JsonNode data, Map<String, Object> variables) {
-        return Output.builder().boardId(this.rBoardId).build();
+        return Output.builder().boardId((String) variables.get("boardId")).build();
     }
 
     @Builder
