@@ -74,7 +74,8 @@ public class Update extends AbstractMondayCall<Update.Output> {
 
     @Override
     protected Map<String, Object> buildVariables(RunContext runContext) throws Exception {
-        var rBoardId = runContext.render(this.boardId).as(String.class).orElseThrow();
+        var rBoardId = runContext.render(this.boardId).as(String.class)
+            .orElseThrow(() -> new IllegalArgumentException("`boardId` rendered to an empty value, check the expression or input it references"));
         var rAttr = runContext.render(this.boardAttribute).as(BoardAttribute.class).orElseThrow();
         var rValue = runContext.render(this.newValue).as(String.class).orElseThrow();
         return Map.of("boardId", rBoardId, "attr", rAttr.value(), "value", rValue);
